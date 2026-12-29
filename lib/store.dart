@@ -32,6 +32,9 @@ class Store extends ChangeNotifier {
   /// Unpaid first, then newest first.
   List<Loan> loans = [];
 
+  /// The most the user wants to spend in a month, or null if there is no limit.
+  int? budget;
+
   /// When the newest bank message seen so far arrived.
   DateTime? lastSms;
 
@@ -41,14 +44,49 @@ class Store extends ChangeNotifier {
   Future<void> load() async {
     _prefs = await SharedPreferences.getInstance();
     final text = _prefs.getString(_key);
-    if (text == null) return;
+    if (text != null) _read(text);
+  }
+
+  /// Everything as text. This is what gets saved, and what goes in a backup.
+  String toJson() => jsonEncode({
+    'transactions': transactions,
+    'pending': pending,
+    'loans': loans,
+    'budget': budget,
+    'lastSms': lastSms?.toIso8601String(),
+  });
+
+  /// Replaces everything with what [toJson] made. If the text is anything else,
+  /// this throws before changing any data.
+  void _read(String text) {
     final data = jsonDecode(text);
-    transactions = [
+    final newTransactions = [
       for (final t in data['transactions']) Transaction.fromJson(t),
     ];
-    pending = [for (final t in data['pending']) Transaction.fromJson(t)];
-    loans = [for (final l in data['loans']) Loan.fromJson(l)];
-    lastSms = data['lastSms'] == null ? null : DateTime.parse(data['lastSms']);
+    final newPending = [
+      for (final t in data['pending']) Transaction.fromJson(t),
+    ];
+    final newLoans = [for (final l in data['loans']) Loan.fromJson(l)];
+    final int? newBudget = data['budget'];
+    final newLastSms = DateTime.tryParse(data['lastSms'] ?? '');
+
+    transactions = newTransactions;
+    pending = newPending;
+    loans = newLoans;
+    budget = newBudget;
+    lastSms = newLastSms;
+  }
+
+  /// Replaces everything with a backup. Returns false, and changes nothing, if
+  /// the text isn't one.
+  bool restore(String backup) {
+    try {
+      _read(backup);
+    } catch (_) {
+      return false;
+    }
+    _changed();
+    return true;
   }
 
   void _changed() {
@@ -59,15 +97,7 @@ class Store extends ChangeNotifier {
       return b.date.compareTo(a.date);
     });
     notifyListeners();
-    _prefs.setString(
-      _key,
-      jsonEncode({
-        'transactions': transactions,
-        'pending': pending,
-        'loans': loans,
-        'lastSms': lastSms?.toIso8601String(),
-      }),
-    );
+    _prefs.setString(_key, toJson());
   }
 
   static int _newestFirst(Transaction a, Transaction b) =>
@@ -114,6 +144,11 @@ class Store extends ChangeNotifier {
   void setSmsAllowed(bool allowed) {
     smsAllowed = allowed;
     notifyListeners();
+  }
+
+  void setBudget(int? amount) {
+    budget = amount;
+    _changed();
   }
 
   void saveLoan(Loan loan) {

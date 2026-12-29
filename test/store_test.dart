@@ -39,6 +39,53 @@ void main() {
     expect(reopened.lastSms, DateTime(2026, 12, 28));
   });
 
+  test('a backup brings everything back, and can be undone', () async {
+    final store = await openStore();
+    store.saveTransaction(make(id: 'old', amount: 700));
+    store.addFromSms([make(id: 'sms', date: DateTime(2026, 12, 28))]);
+    store.setBudget(500000);
+    final backup = store.toJson();
+
+    store.deleteTransaction(store.transactions.single);
+    store.saveTransaction(make(id: 'new'));
+    store.setBudget(null);
+    final before = store.toJson();
+
+    expect(store.restore(backup), isTrue);
+    expect(store.toJson(), backup);
+    expect((await openStore()).toJson(), backup);
+    expect(store.restore(before), isTrue);
+    expect(store.toJson(), before);
+  });
+
+  test('a file that is not a backup changes nothing', () async {
+    final store = await openStore();
+    store.saveTransaction(make());
+    store.setBudget(500000);
+    final before = store.toJson();
+    for (final text in [
+      '',
+      'hello',
+      '5',
+      '{}',
+      '[]',
+      '{"transactions": [], "pending": [], "loans": [{}]}',
+      '{"transactions": [], "pending": [], "loans": [], "budget": "a"}',
+      before.substring(0, before.length - 5),
+    ]) {
+      expect(store.restore(text), isFalse, reason: text);
+      expect(store.toJson(), before, reason: text);
+    }
+  });
+
+  test('data saved before budgets existed still opens', () async {
+    SharedPreferences.setMockInitialValues({
+      'data': '{"transactions":[],"pending":[],"loans":[],"lastSms":null}',
+    });
+    final store = await openStore();
+    expect(store.budget, isNull);
+  });
+
   test('saving with the same id edits instead of adding', () async {
     final store = await openStore();
     store.saveTransaction(make(amount: 100));

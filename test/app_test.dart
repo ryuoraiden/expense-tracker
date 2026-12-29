@@ -123,6 +123,42 @@ void main() {
     expect(find.text('₹200 spent'), findsOneWidget);
   });
 
+  testWidgets('the budget can be set, warns, and can be removed', (
+    tester,
+  ) async {
+    final store = await startApp(tester);
+    store.saveTransaction(make(amount: 80000, date: DateTime.now()));
+    await tester.pumpAndSettle();
+    await tapText(tester, 'Set a monthly budget');
+    await tapText(tester, 'Save');
+    expect(find.text('Enter an amount, like 250 or 99.50'), findsOneWidget);
+    await tester.enterText(find.byType(TextFormField), '2000');
+    await tapText(tester, 'Save');
+    expect(find.text('₹1,200 left this month'), findsOneWidget);
+    expect(find.text('₹800 of ₹2,000 spent'), findsOneWidget);
+
+    store.saveTransaction(make(id: '2', amount: 100000, date: DateTime.now()));
+    await tester.pumpAndSettle();
+    expect(find.text('Only ₹200 left this month'), findsOneWidget);
+
+    store.saveTransaction(make(id: '3', amount: 50000, date: DateTime.now()));
+    await tester.pumpAndSettle();
+    await tapText(tester, '₹300 over budget');
+    await tapText(tester, 'Remove');
+    expect(store.budget, isNull);
+    expect(find.text('Set a monthly budget'), findsOneWidget);
+  });
+
+  testWidgets('restoring asks first', (tester) async {
+    await startApp(tester);
+    await tester.tap(find.byTooltip('More'));
+    await tester.pumpAndSettle();
+    await tapText(tester, 'Restore a backup');
+    expect(find.textContaining('replaces everything'), findsOneWidget);
+    await tapText(tester, 'Cancel');
+    expect(find.text('Restore a backup?'), findsNothing);
+  });
+
   testWidgets('a loan can be added and ticked off', (tester) async {
     final store = await startApp(tester);
     await tapText(tester, 'Friends');

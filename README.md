@@ -13,10 +13,12 @@ Everything stays on the phone. The app doesn't even ask for internet permission.
 
 - Total balance, this month's income and spending, and recent transactions
 - Add, edit and delete transactions, with undo
+- Monthly budget, with a warning when you're close to it or over it
 - Reads bank messages (if you allow it) and suggests transactions. Nothing is added until you check it
 - Built-in categories, plus your own
 - Daily, weekly and monthly charts. Tap a bar to see which categories the money went to
 - Money lent and borrowed, with a tick box for what's been repaid
+- Back up everything to a file, and restore it
 - Search and filter
 - Dark mode, following the phone's setting
 
@@ -61,7 +63,8 @@ adb emu sms send 5551234 "Rs.250 spent on HDFC Bank Card x1234 at AMAZON on 29-1
 | `lib/models.dart` | `Transaction` and `Loan` |
 | `lib/store.dart` | Holds, changes and saves the data |
 | `lib/sms.dart` | Finds transactions in messages |
-| `lib/stats.dart` | Totals per period and per category |
+| `lib/stats.dart` | Totals per period and per category, and the budget warning |
+| `lib/backup.dart` | Saves a backup file and restores one |
 | `lib/money.dart` | Formats amounts and reads typed ones |
 | `lib/widgets.dart` | Small pieces that several screens use |
 | `lib/screens/` | One file per screen |
@@ -81,6 +84,7 @@ adb emu sms send 5551234 "Rs.250 spent on HDFC Bank Card x1234 at AMAZON on 29-1
 
 - Banks word their messages differently, so some are missed or misread. That's why you check each one.
 - The first scan only goes back to the start of the month.
-- If you delete the app, the data goes with it. There is no export or backup yet.
+- If you delete the app, the data goes with it, so make a backup first. The backup file isn't encrypted,
+  so keep it somewhere private.
 - Android may block SMS access for apps installed from an APK file. If so, open the app's page in the
   phone's settings and choose "Allow restricted settings" from the menu.

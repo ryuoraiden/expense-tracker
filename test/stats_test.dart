@@ -54,6 +54,15 @@ void main() {
     ]);
   });
 
+  test('the budget warning starts at 80% and turns to over past 100%', () {
+    BudgetState at(int spent) => budgetState(spent: spent, budget: 1000);
+    expect(at(0), BudgetState.fine);
+    expect(at(799), BudgetState.fine);
+    expect(at(800), BudgetState.close);
+    expect(at(1000), BudgetState.close);
+    expect(at(1001), BudgetState.over);
+  });
+
   test('groups spending by category, biggest first, without income', () {
     final result = spendingByCategory([
       make(category: 'Food', amount: 100),

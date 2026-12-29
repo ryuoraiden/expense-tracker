@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'backup.dart';
 import 'screens/analysis.dart';
 import 'screens/bank_messages.dart';
 import 'screens/dashboard.dart';
@@ -90,6 +91,19 @@ class _HomeShellState extends State<HomeShell> {
                 label: Text('${store.pending.length}'),
                 child: const Icon(Icons.sms_outlined),
               ),
+            ),
+            PopupMenuButton<void>(
+              tooltip: 'More',
+              itemBuilder: (_) => [
+                PopupMenuItem(
+                  onTap: () => saveBackup(context, store),
+                  child: const Text('Back up'),
+                ),
+                PopupMenuItem(
+                  onTap: () => restoreBackup(context, store),
+                  child: const Text('Restore a backup'),
+                ),
+              ],
             ),
           ],
         ),

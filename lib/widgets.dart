@@ -97,13 +97,15 @@ class EmptyMessage extends StatelessWidget {
 }
 
 class AmountField extends StatelessWidget {
-  const AmountField(this.controller, {super.key});
+  const AmountField(this.controller, {this.autofocus = false, super.key});
 
   final TextEditingController controller;
+  final bool autofocus;
 
   @override
   Widget build(BuildContext context) => TextFormField(
     controller: controller,
+    autofocus: autofocus,
     keyboardType: const TextInputType.numberWithOptions(decimal: true),
     decoration: const InputDecoration(labelText: 'Amount', prefixText: '₹ '),
     validator: (text) => parseMoney(text ?? '') == null

@@ -40,3 +40,12 @@ List<MapEntry<String, int>> spendingByCategory(Iterable<Transaction> list) {
   }
   return totals.entries.toList()..sort((a, b) => b.value.compareTo(a.value));
 }
+
+enum BudgetState { fine, close, over }
+
+/// "Close" starts at 80% of the budget, which leaves some time to slow down.
+BudgetState budgetState({required int spent, required int budget}) {
+  if (spent > budget) return BudgetState.over;
+  if (spent * 100 >= budget * 80) return BudgetState.close;
+  return BudgetState.fine;
+}
