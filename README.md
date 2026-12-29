@@ -20,7 +20,13 @@ Everything stays on the phone. The app doesn't even ask for internet permission.
 - Search and filter
 - Dark mode, following the phone's setting
 
-## Run it
+## Install it
+
+Download `expense-tracker.apk` from the
+[latest release](https://github.com/ryuoraiden/expense-tracker/releases/latest) and open it on an
+Android phone. Android will ask you to allow installing apps from your browser.
+
+## Run it from the code
 
 You need [Flutter](https://docs.flutter.dev/get-started/install) and an Android phone or emulator.
 
